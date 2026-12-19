@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>热点雷达</title>
+<style>
+  :root {
+    --bg: #0a1120;
+    --card: rgba(255, 255, 255, .045);
+    --card2: rgba(255, 255, 255, .07);
+    --line: rgba(255, 255, 255, .09);
+    --text: #e8eefc;
+    --muted: #8fa3c4;
+    --accent: #5ad1ff;
+    --bilibili: #fb7299;
+    --anime: #b18cff;
+    --ai: #39e0e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 560px at 82% -8%, rgba(45, 110, 190, .45) 0%, transparent 62%),
+      radial-gradient(900px 520px at -5% 105%, rgba(60, 70, 170, .35) 0%, transparent 58%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 30px 22px 70px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 26px;
+  }
+  .brand h1 { margin: 0; font-size: 30px; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+  .brand h1 .whale { font-size: 30px; filter: drop-shadow(0 0 10px rgba(90, 209, 255, .55)); }
+  .brand p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .snap {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card); color: var(--muted); font-size: 13px; white-space: nowrap;
+  }
+  .snap .pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(90, 209, 255, .6); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(90, 209, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(90, 209, 255, 0); } }
+  .snap b { color: var(--text); font-weight: 600; }
+
+  /* ---------- section titles ---------- */
+  h2.sec {
+    font-size: 15px; font-weight: 600; letter-spacing: 1.5px; color: var(--muted);
+    margin: 34px 0 14px; display: flex; align-items: center; gap: 10px;
+  }
+  h2.sec::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  h2.sec .hint { font-weight: 400; letter-spacing: 0; color: #6f84a8; font-size: 12.5px; }
+
+  /* ---------- platform cards ---------- */
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .pcard {
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    background: linear-gradient(160deg, var(--card2), var(--card)); position: relative; overflow: hidden;
+  }
+  .pcard::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, var(--c), transparent); opacity: .9;
+  }
+  .pcard-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  .pcard-head .cnt { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ptop { margin-top: 10px; font-size: 14.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- topic cards ---------- */
+  .tgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  .tcard {
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 10px;
+    background: linear-gradient(165deg, var(--card2), var(--card));
+    display: flex; flex-direction: column; min-height: 120px;
+  }
+  .tcard-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tcard-head h3 { margin: 0; font-size: 18px; letter-spacing: .5px; }
+  .badge {
+    font-size: 12px; padding: 2px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, .07); color: var(--muted);
+  }
+  .badge.cross {
+    background: rgba(90, 209, 255, .14); color: var(--accent);
+    border: 1px solid rgba(90, 209, 255, .35);
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .pill {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 6px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .hits { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .hits li { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; line-height: 1.45; }
+  .hits li .ttl { flex: 1; }
+  .hits li .heat { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag {
+    font-size: 11px; padding: 1px 6px; border-radius: 5px; white-space: nowrap; flex-shrink: 0;
+    color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
+  }
+  .empty { color: #6f84a8; font-size: 13px; }
+
+  /* ---------- cross words ---------- */
+  .cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .ccard { border: 1px dashed var(--line); border-radius: 13px; padding: 12px 14px; background: rgba(255, 255, 255, .025); }
+  .cword { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .cword .cplats { display: flex; gap: 4px; }
+  .chit { font-size: 12.5px; color: #c6d3ea; line-height: 1.7; display: flex; gap: 6px; align-items: baseline; }
+  .chit .ttl { flex: 1; }
+
+  /* ---------- boards ---------- */
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .bcol {
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 8px;
+    background: linear-gradient(170deg, var(--card2), var(--card));
+  }
+  .bhead { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .bhead .cnt { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .blist { list-style: none; margin: 0; padding: 0; }
+  .blist li { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, .045); }
+  .blist li:last-child { border-bottom: 0; }
+  .rk { width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, .06); margin-top: 1px; }
+  .blist li:nth-child(1) .rk { color: #1b1300; background: linear-gradient(135deg, #ffd76a, #ff9a3c); }
+  .blist li:nth-child(2) .rk { color: #1b1300; background: linear-gradient(135deg, #dfe6f2, #9fb0c8); }
+  .blist li:nth-child(3) .rk { color: #1b1300; background: linear-gradient(135deg, #f3b98a, #c9803f); }
+  .bitem { min-width: 0; }
+  .bitem .ttl { font-size: 13.5px; line-height: 1.45; }
+  .bitem .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .error { color: #ff8b8b; }
+  footer { margin-top: 46px; color: #5f7396; font-size: 12px; text-align: center; }
+  @media (max-width: 600px) {
+    .wrap { padding: 20px 14px 50px; }
+    .brand h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1><span class="whale">🐳</span>热点雷达</h1>
+      <p>B站热门 · 二次元 · AI · 一张看板</p>
+    </div>
+    <div class="snap"><span class="pulse"></span>快照 <b id="snap-at">加载中…</b><span id="snap-total"></span></div>
+  </header>
+
+  <h2 class="sec">分区概览 <span class="hint">最新快照各抓了 30 条</span></h2>
+  <div class="pgrid" id="platforms"></div>
+
+  <h2 class="sec">分区榜单 <span class="hint">点名字看细节 · 热度已换算</span></h2>
+  <div class="bgrid" id="boards"></div>
+
+  <footer>热点雷达 · 本地运行，数据来自公开热榜 · <span id="foot"></span></footer>
+</div>
+
+<script>
+const PLATFORMS = {
+  bilibili: { name: "B站热门", color: "var(--bilibili)" },
+  anime:    { name: "二次元", color: "var(--anime)" },
+  ai:       { name: "AI", color: "var(--ai)" },
+};
+const ORDER = ["bilibili", "anime", "ai"];
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[c]));
+
+function fmtHeat(n) {
+  if (n == null) return "";
+  if (n >= 1e8) return (n / 1e8).toFixed(1) + "亿";
+  if (n >= 1e4) return (n / 1e4).toFixed(1) + "万";
+  return String(n);
+}
+
+function render(d) {
+  document.getElementById("snap-at").textContent = d.snapshot_at;
+  document.getElementById("snap-total").textContent = " · " + d.total + " 条";
+  document.getElementById("foot").textContent = d.snapshot_at;
+
+  // 分区概览
+  document.getElementById("platforms").innerHTML = ORDER.map((p) => {
+    const items = d.items.filter((it) => it.platform === p).sort((a, b) => a.rank - b.rank);
+    const top = items[0];
+    return `<div class="pcard" style="--c:${PLATFORMS[p].color}">
+      <div class="pcard-head"><span class="dot"></span>${PLATFORMS[p].name}<span class="cnt">${d.platform_counts[p] || 0} 条</span></div>
+      <div class="ptop">${top ? esc(top.title) : "暂无数据"}</div>
+    </div>`;
+  }).join("");
+
+  // 分区榜单
+  document.getElementById("boards").innerHTML = ORDER.map((p) => {
+    const items = d.items.filter((it) => it.platform === p).sort((a, b) => a.rank - b.rank);
+    const rows = items.map((it) => `<li>
+        <span class="rk">${it.rank}</span>
+        <div class="bitem">
+          <div class="ttl">${esc(it.title)}</div>
+          <div class="sub">${it.author ? esc(it.author) + " · " : ""}${fmtHeat(it.heat)}</div>
+        </div>
+      </li>`).join("");
+    return `<div class="bcol">
+      <div class="bhead" style="--c:${PLATFORMS[p].color}"><span class="dot"></span>${PLATFORMS[p].name}<span class="cnt">${items.length} 条</span></div>
+      <ol class="blist">${rows}</ol>
+    </div>`;
+  }).join("");
+}
+
+fetch("data.json")
+  .then((r) => r.json())
+  .then(render)
+  .catch((err) => {
+    document.getElementById("snap-at").innerHTML = `<span class="error">加载失败: ${esc(err)}</span>`;
+  });
+</script>
+</body>
+</html>
